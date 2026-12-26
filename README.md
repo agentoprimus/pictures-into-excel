@@ -23,7 +23,7 @@ It was made with product lists, inspection logs and survey exports in mind, for 
 ## CSV files and ODK Central
 
 - A CSV file becomes a new Excel workbook. Numbers such as `007`, long ids and dates stay as written, as text, and text like `=1+1` never becomes a formula.
-- An export ZIP from ODK Central (CSV tables next to a `media` folder) works as the only input. Every table gets its own sheet.
+- An export ZIP from ODK Central (CSV tables next to a `media` folder) works as the only input. Every table gets its own sheet. Tested with an export written by ODK Central's own code, not yet with one from a live server.
 
 ## Limits
 - Not tested in Microsoft Excel, only in LibreOffice and by checking the file format. Please report anything odd.
