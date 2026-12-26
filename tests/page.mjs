@@ -1,5 +1,6 @@
 // Uses the built page like a person on a phone-size screen. node page.mjs DIR (after page.py DIR)
-import { chromium } from 'playwright';
+import pw from 'playwright';
+const chromium = pw[process.env.BROWSER || 'chromium'];
 const D = process.argv[2] + '/page';
 const b = await chromium.launch();
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });

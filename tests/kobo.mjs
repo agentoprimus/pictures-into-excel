@@ -1,5 +1,6 @@
 // Puts the photos of kobo.py into both sheets through the built page, the second run on the result of the first. node kobo.mjs DIR
-import { chromium } from 'playwright';
+import pw from 'playwright';
+const chromium = pw[process.env.BROWSER || 'chromium'];
 const D = process.argv[2] + '/kobo', b = await chromium.launch(), p = await (await b.newContext({ acceptDownloads: true })).newPage(); p.on('pageerror', e => console.log('ERROR', e.message));
 for (const [i, from, to] of [[0, 'export.xlsx', 'one.xlsx'], [1, 'one.xlsx', 'two.xlsx']]) {
   await p.goto('file://' + new URL('../dist/pictures-into-excel.html', import.meta.url).pathname); await p.setInputFiles('#book', `${D}/${from}`);

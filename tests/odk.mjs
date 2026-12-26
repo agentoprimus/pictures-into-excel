@@ -1,5 +1,6 @@
 // One ODK ZIP as the only input, then its second table. node odk.mjs DIR
-import { chromium } from 'playwright';
+import pw from 'playwright';
+const chromium = pw[process.env.BROWSER || 'chromium'];
 const D = process.argv[2], b = await chromium.launch(), p = await (await b.newContext({ acceptDownloads: true })).newPage(); p.on('pageerror', e => console.log('ERROR', e.message));
 for (const [book, sheet, out] of [['odk.zip', '0', 'odk one.xlsx'], ['odk one.xlsx', '1', 'odk two.xlsx']]) {
   await p.goto('file://' + new URL('../dist/pictures-into-excel.html', import.meta.url).pathname); await p.setInputFiles('#book', `${D}/${book}`); await p.waitForFunction(() => !document.getElementById('cols').hidden);

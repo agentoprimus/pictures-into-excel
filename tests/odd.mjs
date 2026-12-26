@@ -1,5 +1,6 @@
 // Runs every workbook in DIR/in through the built page with the pictures in DIR/ph, writes DIR/out. node odd.mjs DIR
-import { chromium } from 'playwright';
+import pw from 'playwright';
+const chromium = pw[process.env.BROWSER || 'chromium'];
 import fs from 'fs';
 const D = process.argv[2], b = await chromium.launch(), c = await b.newContext({ acceptDownloads: true });
 const ph = fs.readdirSync(D + '/ph').filter(f => /^p\d/.test(f)).map(f => D + '/ph/' + f), url = 'file://' + new URL('../dist/pictures-into-excel.html', import.meta.url).pathname;

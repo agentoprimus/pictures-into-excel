@@ -1,5 +1,6 @@
 // node gate.mjs DIR : runs the real thing in Chromium with book.xlsx + photos.zip, measures browser memory, writes out.xlsx
-import { chromium } from 'playwright';
+import pw from 'playwright';
+const chromium = pw[process.env.BROWSER || 'chromium'];
 import fs from 'fs'; import http from 'http'; import { execSync } from 'child_process';
 const D = process.argv[2]; const srv = http.createServer((q, r) => { r.setHeader('content-type', q.url === '/run.js' ? 'text/javascript' : 'text/html'); r.end(q.url === '/run.js' ? fs.readFileSync(new URL('../dist/run.js', import.meta.url)) : '<!doctype html><meta charset=utf-8><input id=a type=file><input id=b type=file multiple><script src=/run.js></script>'); }).listen(0, '127.0.0.1');
 await new Promise(r => srv.on('listening', r));

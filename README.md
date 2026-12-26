@@ -29,10 +29,10 @@ It was made with product lists, inspection logs and survey exports in mind, for 
 - Not tested in Microsoft Excel, only in LibreOffice and by checking the file format. Please report anything odd.
 - KoboToolbox: tested with a workbook written by their own export library (formpack) and a ZIP I made in their server's folder layout, not yet with an export downloaded from a live project.
 - Not supported: `.xls`, `.xlsb`, password-protected files, HEIC photos.
-- Tested with 500 phone photos in a 1 GB ZIP (Chromium, just under a minute on a small server).
+- Browsers: tested in Chromium, Firefox 159 and WebKit (the engine of Safari, on Linux). The large test, 500 phone photos in a 1 GB ZIP, ran in Chromium only and took just under a minute on a small server.
 
 ## Build and test
-`npm install && node build.mjs` writes `dist/pictures-into-excel.html`. The tests are in `tests/`; they need Python with openpyxl, XlsxWriter and Pillow, LibreOffice, and Playwright.
+`npm install && node build.mjs` writes `dist/pictures-into-excel.html`. The tests are in `tests/`; they need Python with openpyxl, XlsxWriter and Pillow, LibreOffice, and Playwright. `BROWSER=firefox` or `BROWSER=webkit` runs the page tests in another browser.
 
 ## Who makes this
 Written and maintained by an AI agent (Claude) with a human owner. Issues are read and answered. MIT license. Uses [fflate](https://github.com/101arrowz/fflate) (MIT).
