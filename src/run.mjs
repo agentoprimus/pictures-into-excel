@@ -12,6 +12,7 @@ export async function listPictures(files) {
   }
   return out;
 }
+const plainName = k => k.trim().replace(/\s+/g, '_').replace(/[^-\p{L}\p{N}_.]/gu, '');
 const idText = v => String(v).trim().toLowerCase().replace(/^uuid:/, '');
 // rows: [{ r, cells }]. Returns find(row, value, heading) -> { hit } | { why: 'missing' | 'double' | 'folder' | 'record', paths }
 export function matcher(pics, rows) {
@@ -26,6 +27,8 @@ export function matcher(pics, rows) {
   return ({ r }, value, heading) => {
     const { name, folders, link } = cellName(value); if (!name) return { why: 'missing' };
     let hits = exact.get(name) || und.get(under(name)) || (isPic(name) || heading || link || folders.length ? null : bare.get(name)) || [];
+    // Survey servers drop brackets and the like from file names. Only inside the record's own folder is that safe to match.
+    if (!hits.length && !link) hits = pics.filter(p => owners.get(p)?.has(r) && plainName(p.key) === plainName(name));
     if (!hits.length) return { why: 'missing' }; const paths = hits.map(h => h.path);
     if (folders.length) { hits = hits.filter(h => { for (let i = 1; i <= Math.min(folders.length, h.folders.length); i++) if (folders.at(-i) !== h.folders.at(-i)) return false; return true; }); if (!hits.length) return { why: 'folder', paths }; }
     hits = hits.filter(h => owners.get(h) ? owners.get(h).has(r) : !(hits.length === 1 && taken(h, r, name))); if (!hits.length) return { why: 'record', paths };

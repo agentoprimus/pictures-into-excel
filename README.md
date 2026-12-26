@@ -22,7 +22,7 @@ It was made with product lists, inspection logs and survey exports in mind, for 
 
 ## Limits
 - Not tested in Microsoft Excel, only in LibreOffice and by checking the file format. Please report anything odd.
-- Not tested with a real KoboToolbox export, only with files made in the same layout.
+- KoboToolbox: tested with a workbook written by their own export library (formpack) and a ZIP I made in their server's folder layout, not yet with an export downloaded from a live project.
 - Not supported: `.xls`, `.xlsb`, password-protected files, HEIC photos.
 - Tested with 500 phone photos in a 1 GB ZIP (Chromium, just under a minute on a small server).
 

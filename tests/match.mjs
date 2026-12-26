@@ -12,4 +12,5 @@ t(['IMG 1.jpg'], none, 0, 'https://h.org/a/IMG%201.JPG?x=1#y', 'IMG 1.jpg'); t([
 t(['SKU123.png'], none, 0, 'sku123 ', 'SKU123.png'); t(['SKU1.png', 'SKU1.jpg'], none, 0, 'SKU1', 'double'); t(['photo.jpg'], none, 0, 'photo', 'missing', true); t(['Mu\u0308.jpg'], none, 0, 'M\u00fc.jpg', 'Mu\u0308.jpg');
 t(['att/u2/i.jpg'], [['u1'], ['u2']], 0, 'i.jpg', 'record'); t(['att/u2/i.jpg'], [['u1'], ['u2']], 1, 'i.jpg', 'att/u2/i.jpg');
 t(['2024/x.jpg'], [['2023']], 0, 'x.jpg', '2024/x.jpg');
+t(['att/rec-0002/Photo_1.jpg'], rec, 1, 'Photo (1).jpg', 'att/rec-0002/Photo_1.jpg'); t(['att/rec-0002/Photo_1.jpg'], rec, 0, 'Photo (1).jpg', 'missing'); t(['part1.jpg'], none, 0, 'part#1.jpg', 'missing');
 console.log('matching rules ok');
