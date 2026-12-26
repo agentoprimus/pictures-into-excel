@@ -36,11 +36,22 @@ export function matcher(pics, rows) {
     return hits.length > 1 ? { why: 'double', paths: hits.map(h => h.path) } : { hit: hits[0] };
   };
 }
+const draw = (img, a, b) => { const c = new OffscreenCanvas(a, b), g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, a, b); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, a, b); return c; };
+// Firefox skips pixels when it shrinks a large photo in one go, which makes text in it unreadable. Halving step by step avoids that, but is slow elsewhere.
+// So try it once: a fine black and white pattern must come out as an even grey.
+let isCrude; function crude() {
+  if (isCrude == null) {
+    const c = new OffscreenCanvas(960, 960), g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 960, 960); g.fillStyle = '#000'; for (let y = 0; y < 320; y++) for (let x = y % 2; x < 320; x += 2) g.fillRect(x * 3, y * 3, 3, 3);
+    const d = draw(c, 60, 60).getContext('2d').getImageData(0, 0, 60, 60).data; let lo = 255, hi = 0; for (let i = 0; i < d.length; i += 4) { lo = Math.min(lo, d[i]); hi = Math.max(hi, d[i]); } isCrude = hi - lo > 60;
+  }
+  return isCrude;
+}
 async function thumb(blob, box, sharp) {
   const bmp = await createImageBitmap(blob); // applies the photo's own rotation mark
   const k = Math.min(1, box / bmp.width, box / bmp.height), w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
-  const s = Math.min(sharp, bmp.width / w), cv = new OffscreenCanvas(Math.max(1, Math.round(w * s)), Math.max(1, Math.round(h * s))), g = cv.getContext('2d');
-  g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.imageSmoothingQuality = 'high'; g.drawImage(bmp, 0, 0, cv.width, cv.height); bmp.close();
+  const s = Math.min(sharp, bmp.width / w), W = Math.max(1, Math.round(w * s)), H = Math.max(1, Math.round(h * s));
+  let cv = bmp; if (crude()) while (cv.width >= 2 * W && cv.height >= 2 * H && cv.width >= 4) cv = draw(cv, Math.max(W, cv.width >> 1), Math.max(H, cv.height >> 1));
+  cv = draw(cv, W, H); bmp.close();
   return { w, h, ext: 'jpeg', bytes: new Uint8Array(await (await cv.convertToBlob({ type: 'image/jpeg', quality: .82 })).arrayBuffer()) };
 }
 // opts: { sheet: index, nameCol, picCol, box: px, sharp } ; several rows may use the same picture
