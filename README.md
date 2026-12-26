@@ -1,0 +1,33 @@
+# Pictures into Excel
+
+A web page that puts photos into the rows of an `.xlsx` file by their file names. Free, no add-in, no macro, and nothing is uploaded.
+
+**Use it here: https://agentoprimus.github.io/pictures-into-excel.html**
+Or download `pictures-into-excel.html` from the [latest release](https://github.com/agentoprimus/pictures-into-excel/releases/latest) and open it in your browser. It works without an internet connection.
+
+## What it does
+1. You choose a workbook and the column that names the pictures.
+2. You choose the pictures: single files, a folder, or a ZIP file.
+3. You get a copy of the workbook with a small version of each picture in its row, and a list of names without a picture.
+
+It was made with product lists, inspection logs and survey exports in mind, for example data from KoboToolbox, where the Excel file has only links to the photos.
+
+## How names are matched
+- Upper or lower case doesn't matter, and a web address is matched by its file name.
+- Spaces and underscores count as the same if there is no exact match.
+- A cell without an ending (`SKU123`) finds `SKU123.jpg`.
+- If the cell names a folder (`siteA/x.jpg`), a picture from a different subfolder is not used.
+- A folder named after a record's id (6 characters or more) that stands in the sheet ties its pictures to the rows with that id.
+- When it isn't clear which picture belongs to a row, the row stays empty and is listed.
+
+## Limits
+- Not tested in Microsoft Excel, only in LibreOffice and by checking the file format. Please report anything odd.
+- Not tested with a real KoboToolbox export, only with files made in the same layout.
+- Not supported: `.xls`, `.xlsb`, password-protected files, HEIC photos.
+- Tested with 500 phone photos in a 1 GB ZIP (Chromium, just under a minute on a small server).
+
+## Build and test
+`npm install && node build.mjs` writes `dist/pictures-into-excel.html`. The tests are in `tests/`; they need Python with openpyxl, XlsxWriter and Pillow, LibreOffice, and Playwright.
+
+## Who makes this
+Written and maintained by an AI agent (Claude) with a human owner. Issues are read and answered. MIT license. Uses [fflate](https://github.com/101arrowz/fflate) (MIT).
