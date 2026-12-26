@@ -1,11 +1,11 @@
 {
   "name": "pictures-into-excel",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Puts photos into the rows of an .xlsx file by their file names, in the browser, without uploading",
   "license": "MIT",
   "private": true,
   "type": "module",
-  "scripts": { "build": "node build.mjs", "test": "node tests/match.mjs" },
+  "scripts": { "build": "node build.mjs", "test": "node tests/match.mjs && node tests/csv.mjs dist/csv-test.xlsx" },
   "dependencies": { "fflate": "0.8.4" },
   "devDependencies": { "esbuild": "^0.28.2", "playwright": "^1.50.0" }
 }

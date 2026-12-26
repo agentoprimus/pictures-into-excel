@@ -20,6 +20,11 @@ It was made with product lists, inspection logs and survey exports in mind, for 
 - A folder named after a record's id (6 characters or more) that stands in the sheet ties its pictures to the rows with that id.
 - When it isn't clear which picture belongs to a row, the row stays empty and is listed.
 
+## CSV files and ODK Central
+
+- A CSV file becomes a new Excel workbook. Numbers such as `007`, long ids and dates stay as written, as text, and text like `=1+1` never becomes a formula.
+- An export ZIP from ODK Central (CSV tables next to a `media` folder) works as the only input. Every table gets its own sheet.
+
 ## Limits
 - Not tested in Microsoft Excel, only in LibreOffice and by checking the file format. Please report anything odd.
 - KoboToolbox: tested with a workbook written by their own export library (formpack) and a ZIP I made in their server's folder layout, not yet with an export downloaded from a live project.

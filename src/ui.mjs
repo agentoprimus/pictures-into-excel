@@ -1,5 +1,6 @@
 import { Workbook, numToCol } from './core.mjs';
 import { run, listPictures } from './run.mjs';
+import { readTables } from './csv.mjs';
 const $ = id => document.getElementById(id), el = (t, txt) => { const e = document.createElement(t); if (txt != null) e.textContent = txt; return e; };
 let book = null, wb = null, pics = [], busy = false, url = null;
 const say = (m, bad) => { $('msg').textContent = m; $('msg').className = bad ? 'bad' : ''; };
@@ -16,13 +17,13 @@ function columns() {
   if (!last) say('This sheet is empty. Choose another one.', true); else say(best ? '' : 'I found no column with picture file names. Please choose the right column yourself.');
 }
 $('book').onchange = async () => {
-  clear(); wb = null; $('cols').hidden = true; const f = $('book').files[0]; if (!f) return ready();
-  try { book = { name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) }; wb = new Workbook(book.bytes); if (!wb.sheets.length) throw new Error('I found no sheet with cells in this workbook.'); $('sheet').replaceChildren(...wb.sheets.map((s, i) => new Option(s.name, i))); columns(); $('cols').hidden = false; }
-  catch (e) { wb = null; say(e.message, true); } ready();
+  clear(); wb = null; $('cols').hidden = true; const f = $('book').files[0]; if (!f) { book = null; return photos(); }
+  try { const t = await readTables(f); book = { name: f.name, zip: /\.zip$/i.test(f.name) ? f : null, cut: t?.cut || [], bytes: t ? t.bytes : new Uint8Array(await f.arrayBuffer()) }; wb = new Workbook(book.bytes); if (!wb.sheets.length) throw new Error('I found no sheet with cells in this workbook.'); $('sheet').replaceChildren(...wb.sheets.map((s, i) => new Option(s.name, i))); columns(); $('cols').hidden = false; }
+  catch (e) { book = wb = null; say(e.message, true); } await photos();
 };
 $('sheet').onchange = () => { clear(); columns(); }; for (const i of ['name', 'pic', 'size']) $(i).onchange = clear;
 async function photos() {
-  clear(); pics = [...$('files').files, ...$('folder').files]; $('count').textContent = '';
+  clear(); pics = [...$('files').files, ...$('folder').files]; const z = book?.zip; if (z && !pics.some(p => p.name === z.name && p.size === z.size)) pics.push(z); $('count').textContent = '';
   try { if (pics.length) { const n = (await listPictures(pics)).length; $('count').textContent = n ? `${n} picture${n === 1 ? '' : 's'} found.` : 'No pictures found there. Supported: JPG, PNG, WebP, GIF, BMP (iPhone HEIC files are not).'; if (!n) pics = []; } }
   catch (e) { pics = []; $('count').textContent = e.message; } ready();
 }
@@ -35,13 +36,13 @@ $('go').onclick = async () => {
   clear(); busy = true; ready(); for (const e of document.querySelectorAll('input,select')) e.disabled = true; say('Working…');
   try {
     const r = await run(book.bytes, pics, { sheet: +$('sheet').value, nameCol: +$('name').value, picCol: +$('pic').value, box: +$('size').value }, (n, all) => { if (n % 5 === 0 || n === all) say(`Picture ${n} of ${all}…`); });
-    $('lists').replaceChildren(); $('done').textContent = `${r.inserted} picture${r.inserted === 1 ? '' : 's'} put into the sheet.`;
+    $('lists').replaceChildren(); list('Text longer than an Excel cell can hold, so I cut it', book.cut); $('done').textContent = `${r.inserted} picture${r.inserted === 1 ? '' : 's'} put into the sheet.`;
     const line = m => `Row ${m.row}: ${m.name}` + (m.paths ? ` (${m.paths.slice(0, 4).join(', ')}${m.paths.length > 4 ? ', …' : ''})` : '');
     list('No picture found for', r.missing.map(line)); list('Several pictures have this name, so I left the row empty', r.double.map(line));
     list('A picture with this name is in a different folder than the cell says, so I left the row empty', r.folder.map(line)); list('The only picture with this name belongs to another record, so I left the row empty', r.record.map(line));
     list('The formula has no stored result. Open the workbook in Excel, save it, and try again', r.formula.map(m => `Row ${m.row}`)); list('Could not be read', r.broken.map(m => `Row ${m.row}: ${m.name}`));
     $('save').hidden = !r.inserted;
-    if (r.inserted) { url = URL.createObjectURL(new Blob([r.bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); $('save').href = url; $('save').download = book.name.replace(/\.xls[xm]$/i, m => ' with pictures' + m); }
+    if (r.inserted) { url = URL.createObjectURL(new Blob([r.bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); $('save').href = url; $('save').download = book.name.replace(/\.\w+$/, m => ' with pictures' + (/^\.xls[xm]$/i.test(m) ? m : '.xlsx')); }
     $('result').hidden = false; say(r.inserted ? '' : 'No picture was put in. The lists below say why. Is it the right column?', !r.inserted);
   } catch (e) { say('Sorry, that did not work: ' + e.message, true); }
   busy = false; for (const e of document.querySelectorAll('input,select')) e.disabled = false; ready();
