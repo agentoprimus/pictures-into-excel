@@ -5,19 +5,19 @@ const EMU = 9525; // per pixel
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const unesc = s => s.replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d))
   .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
-const attr = (tag, name) => { const m = tag.match(new RegExp(`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`)); return m ? unesc(m[1] ?? m[2]) : null; };
+export const attr = (tag, name) => { const m = tag.match(new RegExp(`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`)); return m ? unesc(m[1] ?? m[2]) : null; };
 export const colToNum = c => [...c].reduce((n, x) => n * 26 + x.charCodeAt(0) - 64, 0);
 export const numToCol = n => { let s = ''; while (n > 0) { s = String.fromCharCode(65 + (n - 1) % 26) + s; n = Math.floor((n - 1) / 26); } return s; };
 
 const dir = p => p.slice(0, p.lastIndexOf('/') + 1);
-const relsOf = p => dir(p) + '_rels/' + p.slice(p.lastIndexOf('/') + 1) + '.rels';
-function resolve(base, target) {
+export const relsOf = p => dir(p) + '_rels/' + p.slice(p.lastIndexOf('/') + 1) + '.rels';
+export function resolve(base, target) {
   if (target.startsWith('/')) return target.slice(1);
   const out = dir(base).split('/').filter(Boolean);
   for (const x of target.split('/')) { if (x === '..') out.pop(); else if (x && x !== '.') out.push(x); }
   return out.join('/');
 }
-const readRels = xml => [...(xml || '').matchAll(/<(?:\w+:)?Relationship\s[^>]*>/g)].map(m => ({ id: attr(m[0], 'Id'), type: attr(m[0], 'Type'), target: attr(m[0], 'Target'), mode: attr(m[0], 'TargetMode') }));
+export const readRels = xml => [...(xml || '').matchAll(/<(?:\w+:)?Relationship\s[^>]*>/g)].map(m => ({ id: attr(m[0], 'Id'), type: attr(m[0], 'Type'), target: attr(m[0], 'Target'), mode: attr(m[0], 'TargetMode') }));
 const EMPTY_RELS = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>';
 function addRel(xml, type, target) {
   xml = (xml || EMPTY_RELS).replace(/<Relationships([^>]*)\/>/, '<Relationships$1></Relationships>');
