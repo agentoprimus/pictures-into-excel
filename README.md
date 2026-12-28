@@ -1,4 +1,4 @@
-# Pictures into Excel
+# Pictures into Excel: insert photos into rows by file name, or extract them
 
 A web page that puts photos into the rows of an `.xlsx` file by their file names. Free, no add-in, no macro, and nothing is uploaded.
 
