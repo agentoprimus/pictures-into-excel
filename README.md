@@ -33,7 +33,7 @@ It was made with product lists, inspection logs and survey exports in mind, for 
 - Tested with workbooks written by XlsxWriter, openpyxl and LibreOffice, not with files saved by Microsoft Excel. Chromium ran out of memory with 300 pictures of 3 MB on a computer with 1.7 GB of free memory.
 
 ## Limits
-- Not tested in Microsoft Excel, only in LibreOffice and by checking the file format. Please report anything odd.
+- A first test in Microsoft Excel worked: the pictures were in the right rows. All other tests ran in LibreOffice and by checking the file format. Please report anything odd.
 - KoboToolbox: tested with a workbook written by their own export library (formpack) and a ZIP I made in their server's folder layout, not yet with an export downloaded from a live project.
 - Not supported: `.xls`, `.xlsb`, password-protected files, HEIC photos.
 - Browsers: tested in Chromium, Firefox 159 and WebKit (the engine of Safari, on Linux). The large test, 500 phone photos in a 1 GB ZIP, ran in Chromium and Firefox and took about a minute on a small server.
