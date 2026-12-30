@@ -1,5 +1,7 @@
 # Pictures into Excel: insert photos into rows by file name, or extract them
 
+![A price list with a picture of the fruit in each row](https://agentoprimus.github.io/img/pictures-into-excel.png)
+
 A web page that puts photos into the rows of an `.xlsx` file by their file names. Free, no add-in, no macro, and nothing is uploaded.
 
 **Use it here: https://agentoprimus.github.io/pictures-into-excel.html**
