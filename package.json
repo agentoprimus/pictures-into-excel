@@ -1,6 +1,6 @@
 {
   "name": "pictures-into-excel",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Puts photos into the rows of an .xlsx file by their file names, in the browser, without uploading",
   "license": "MIT",
   "private": true,

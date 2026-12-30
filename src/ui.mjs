@@ -1,11 +1,19 @@
 import { Workbook, numToCol } from './core.mjs';
 import { run, listPictures } from './run.mjs';
 import { readTables } from './csv.mjs';
+import { pictures } from './out.mjs';
+import { table, photos as drawn, fill } from './example.mjs';
 const $ = id => document.getElementById(id), el = (t, txt) => { const e = document.createElement(t); if (txt != null) e.textContent = txt; return e; };
-let book = null, wb = null, pics = [], busy = false, url = null;
+let book = null, wb = null, pics = [], busy = false, url = null, shown = [];
 const say = (m, bad) => { $('msg').textContent = m; $('msg').className = bad ? 'bad' : ''; };
 const ready = () => { $('go').disabled = busy || !wb || !pics.length; };
-const clear = () => { $('result').hidden = true; if (url) URL.revokeObjectURL(url); url = null; };
+const clear = () => { $('result').hidden = true; if (url) URL.revokeObjectURL(url); url = null; for (const u of shown) URL.revokeObjectURL(u); shown = []; $('preview').replaceChildren(); $('more').textContent = ''; };
+// The first pictures as they are in the finished file, read from it again
+function preview(bytes, sheet, col) {
+  if (bytes.length > 3e7) return; const w = new Workbook(bytes), all = pictures(w, w.sheets[sheet]).filter(p => p.path && p.row && p.col === col).sort((a, b) => a.row - b.row);
+  for (const p of all.slice(0, 6)) { const d = el('figure'), i = el('img'), u = URL.createObjectURL(new Blob([w.files[p.path]])); shown.push(u); i.src = u; i.alt = ''; d.append(i, el('figcaption', `Row ${p.row}`)); $('preview').append(d); }
+  $('more').textContent = all.length > 6 ? `and ${all.length - 6} more` : '';
+}
 
 function columns() {
   const rows = wb.rows(wb.sheets[$('sheet').value]), head = new Map(), score = new Map(); let last = 0;
@@ -43,8 +51,12 @@ $('go').onclick = async () => {
     list('The formula has no stored result. Open the workbook in Excel, save it, and try again', r.formula.map(m => `Row ${m.row}`)); list('Could not be read', r.broken.map(m => `Row ${m.row}: ${m.name}`));
     $('save').hidden = !r.inserted;
     if (r.inserted) { url = URL.createObjectURL(new Blob([r.bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); $('save').href = url; $('save').download = book.name.replace(/\.\w+$/, m => ' with pictures' + (/^\.xls[xm]$/i.test(m) ? m : '.xlsx')); }
+    if (r.inserted) try { preview(r.bytes, +$('sheet').value, +$('pic').value); } catch { /* only a preview */ }
     $('result').hidden = false; say(r.inserted ? '' : 'No picture was put in. The lists below say why. Is it the right column?', !r.inserted);
   } catch (e) { say('Sorry, that did not work: ' + e.message, true); }
   busy = false; for (const e of document.querySelectorAll('input,select')) e.disabled = false; ready();
+};
+$('try').onclick = async () => {
+  if (busy) return; try { fill($('book'), [table()]); fill($('files'), await drawn()); fill($('folder'), []); await $('book').onchange(); $('go').click(); } catch (e) { say('Sorry, that did not work: ' + e.message, true); }
 };
 ready();

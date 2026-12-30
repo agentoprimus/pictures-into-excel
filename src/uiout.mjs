@@ -1,4 +1,5 @@
 import { Workbook, numToCol } from './core.mjs';
+import { withPictures, fill } from './example.mjs';
 import { pictures, plan, nameRow, mergedRows, columnNames, zipBlob } from './out.mjs';
 const $ = id => document.getElementById(id), el = (t, txt) => { const e = document.createElement(t); if (txt != null) e.textContent = txt; return e; };
 const TYPES = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp', svg: 'image/svg+xml' };
@@ -46,6 +47,7 @@ $('book').onchange = async () => {
     $('sheet').replaceChildren(...wb.sheets.map((s, i) => new Option(`${s.name} (${plural(counts[i], 'picture')})`, i, false, i === most))); $('cols').hidden = false; sheet(); }
   catch (e) { wb = null; $('cols').hidden = true; say(e.message, true); }
 };
+$('try').onclick = async () => { try { fill($('book'), [await withPictures()]); await $('book').onchange(); } catch (e) { say('Sorry, that did not work: ' + e.message, true); } };
 $('sheet').onchange = sheet; $('head').onchange = $('name').onchange = show;
 $('save').onclick = () => {
   try {
